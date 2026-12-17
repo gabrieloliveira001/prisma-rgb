@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "about": "Fotos oficiais dos aparelhos, usadas pelo Prisma RGB. Cada item vale quando todos os grupos de 'match' aparecem no nome do aparelho (alternativas separadas por |).",
+  "devices": [
+    {
+      "match": ["Logitech", "G915 TKL"],
+      "images": [
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g915-tkl/g915-tkl-gallery-1-carbon.png",
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g915-tkl/g915-tkl-gallery/us-g915-tkl-carbon-gallery-topdown.png",
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g915-tkl/g915-tkl-gallery-3-carbon.png",
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g915-tkl/g915-tkl-gallery-4-carbon.png"
+      ]
+    },
+    {
+      "match": ["Logitech", "G Pro Wireless|PRO WIRELESS"],
+      "images": [
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/pro-wireless-gaming-mouse/pro-wireless-carbon-gallery-1.png",
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/pro-wireless-gaming-mouse/pro-wireless-carbon-gallery-2.png",
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/pro-wireless-gaming-mouse/pro-wireless-carbon-gallery-3.png",
+        "https://resource.logitechg.com/c_fill,q_auto,f_png,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/pro-wireless-gaming-mouse/pro-wireless-carbon-gallery-4.png"
+      ]
+    }
+  ]
+}

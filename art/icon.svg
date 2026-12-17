@@ -1,0 +1,49 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d1238"/>
+      <stop offset="1" stop-color="#08070f"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="glow2" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <mask id="ring">
+      <rect width="256" height="256" fill="#000"/>
+      <circle cx="128" cy="128" r="80" fill="none" stroke="#fff" stroke-width="15"/>
+    </mask>
+    <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient>
+    <linearGradient id="f2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a4ff"/><stop offset="1" stop-color="#7c4dff"/></linearGradient>
+    <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient>
+    <linearGradient id="f4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a3cff"/><stop offset="1" stop-color="#3b1d9e"/></linearGradient>
+    <clipPath id="sq"><rect x="8" y="8" width="240" height="240" rx="58"/></clipPath>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
+
+  <g clip-path="url(#sq)">
+    <!-- LED ring: a conic rainbow drawn as wedges, then masked to a ring; blurred copy for the glow -->
+    <defs><g id="wheel"><path d="M128 128 L128.00 18.00 A110 110 0 0 1 138.07 18.46 Z" fill="#ff268e"/><path d="M128 128 L137.59 18.42 A110 110 0 0 1 147.57 19.76 Z" fill="#ff267c"/><path d="M128 128 L147.10 19.67 A110 110 0 0 1 156.93 21.87 Z" fill="#ff266a"/><path d="M128 128 L156.47 21.75 A110 110 0 0 1 166.07 24.80 Z" fill="#ff2658"/><path d="M128 128 L165.62 24.63 A110 110 0 0 1 174.92 28.51 Z" fill="#ff2646"/><path d="M128 128 L174.49 28.31 A110 110 0 0 1 183.42 32.98 Z" fill="#ff2634"/><path d="M128 128 L183.00 32.74 A110 110 0 0 1 191.49 38.17 Z" fill="#ff2b26"/><path d="M128 128 L191.09 37.89 A110 110 0 0 1 199.07 44.04 Z" fill="#ff3d26"/><path d="M128 128 L198.71 43.74 A110 110 0 0 1 206.12 50.56 Z" fill="#ff4f26"/><path d="M128 128 L205.78 50.22 A110 110 0 0 1 212.57 57.66 Z" fill="#ff6126"/><path d="M128 128 L212.26 57.29 A110 110 0 0 1 218.38 65.30 Z" fill="#ff7326"/><path d="M128 128 L218.11 64.91 A110 110 0 0 1 223.50 73.42 Z" fill="#ff8526"/><path d="M128 128 L223.26 73.00 A110 110 0 0 1 227.90 81.95 Z" fill="#ff9726"/><path d="M128 128 L227.69 81.51 A110 110 0 0 1 231.53 90.83 Z" fill="#ffa926"/><path d="M128 128 L231.37 90.38 A110 110 0 0 1 234.38 99.99 Z" fill="#ffbb26"/><path d="M128 128 L234.25 99.53 A110 110 0 0 1 236.41 109.37 Z" fill="#ffcd26"/><path d="M128 128 L236.33 108.90 A110 110 0 0 1 237.62 118.89 Z" fill="#ffdf26"/><path d="M128 128 L237.58 118.41 A110 110 0 0 1 238.00 128.48 Z" fill="#fff126"/><path d="M128 128 L238.00 128.00 A110 110 0 0 1 237.54 138.07 Z" fill="#fbff26"/><path d="M128 128 L237.58 137.59 A110 110 0 0 1 236.24 147.57 Z" fill="#e9ff26"/><path d="M128 128 L236.33 147.10 A110 110 0 0 1 234.13 156.93 Z" fill="#d7ff26"/><path d="M128 128 L234.25 156.47 A110 110 0 0 1 231.20 166.07 Z" fill="#c4ff26"/><path d="M128 128 L231.37 165.62 A110 110 0 0 1 227.49 174.92 Z" fill="#b2ff26"/><path d="M128 128 L227.69 174.49 A110 110 0 0 1 223.02 183.42 Z" fill="#a0ff26"/><path d="M128 128 L223.26 183.00 A110 110 0 0 1 217.83 191.49 Z" fill="#8eff26"/><path d="M128 128 L218.11 191.09 A110 110 0 0 1 211.96 199.07 Z" fill="#7cff26"/><path d="M128 128 L212.26 198.71 A110 110 0 0 1 205.44 206.12 Z" fill="#6aff26"/><path d="M128 128 L205.78 205.78 A110 110 0 0 1 198.34 212.57 Z" fill="#58ff26"/><path d="M128 128 L198.71 212.26 A110 110 0 0 1 190.70 218.38 Z" fill="#46ff26"/><path d="M128 128 L191.09 218.11 A110 110 0 0 1 182.58 223.50 Z" fill="#34ff26"/><path d="M128 128 L183.00 223.26 A110 110 0 0 1 174.05 227.90 Z" fill="#26ff2b"/><path d="M128 128 L174.49 227.69 A110 110 0 0 1 165.17 231.53 Z" fill="#26ff3d"/><path d="M128 128 L165.62 231.37 A110 110 0 0 1 156.01 234.38 Z" fill="#26ff4f"/><path d="M128 128 L156.47 234.25 A110 110 0 0 1 146.63 236.41 Z" fill="#26ff61"/><path d="M128 128 L147.10 236.33 A110 110 0 0 1 137.11 237.62 Z" fill="#26ff73"/><path d="M128 128 L137.59 237.58 A110 110 0 0 1 127.52 238.00 Z" fill="#26ff85"/><path d="M128 128 L128.00 238.00 A110 110 0 0 1 117.93 237.54 Z" fill="#26ff97"/><path d="M128 128 L118.41 237.58 A110 110 0 0 1 108.43 236.24 Z" fill="#26ffa9"/><path d="M128 128 L108.90 236.33 A110 110 0 0 1 99.07 234.13 Z" fill="#26ffbb"/><path d="M128 128 L99.53 234.25 A110 110 0 0 1 89.93 231.20 Z" fill="#26ffcd"/><path d="M128 128 L90.38 231.37 A110 110 0 0 1 81.08 227.49 Z" fill="#26ffdf"/><path d="M128 128 L81.51 227.69 A110 110 0 0 1 72.58 223.02 Z" fill="#26fff1"/><path d="M128 128 L73.00 223.26 A110 110 0 0 1 64.51 217.83 Z" fill="#26fbff"/><path d="M128 128 L64.91 218.11 A110 110 0 0 1 56.93 211.96 Z" fill="#26e9ff"/><path d="M128 128 L57.29 212.26 A110 110 0 0 1 49.88 205.44 Z" fill="#26d7ff"/><path d="M128 128 L50.22 205.78 A110 110 0 0 1 43.43 198.34 Z" fill="#26c4ff"/><path d="M128 128 L43.74 198.71 A110 110 0 0 1 37.62 190.70 Z" fill="#26b2ff"/><path d="M128 128 L37.89 191.09 A110 110 0 0 1 32.50 182.58 Z" fill="#26a0ff"/><path d="M128 128 L32.74 183.00 A110 110 0 0 1 28.10 174.05 Z" fill="#268eff"/><path d="M128 128 L28.31 174.49 A110 110 0 0 1 24.47 165.17 Z" fill="#267cff"/><path d="M128 128 L24.63 165.62 A110 110 0 0 1 21.62 156.01 Z" fill="#266aff"/><path d="M128 128 L21.75 156.47 A110 110 0 0 1 19.59 146.63 Z" fill="#2658ff"/><path d="M128 128 L19.67 147.10 A110 110 0 0 1 18.38 137.11 Z" fill="#2646ff"/><path d="M128 128 L18.42 137.59 A110 110 0 0 1 18.00 127.52 Z" fill="#2634ff"/><path d="M128 128 L18.00 128.00 A110 110 0 0 1 18.46 117.93 Z" fill="#2b26ff"/><path d="M128 128 L18.42 118.41 A110 110 0 0 1 19.76 108.43 Z" fill="#3d26ff"/><path d="M128 128 L19.67 108.90 A110 110 0 0 1 21.87 99.07 Z" fill="#4f26ff"/><path d="M128 128 L21.75 99.53 A110 110 0 0 1 24.80 89.93 Z" fill="#6126ff"/><path d="M128 128 L24.63 90.38 A110 110 0 0 1 28.51 81.08 Z" fill="#7326ff"/><path d="M128 128 L28.31 81.51 A110 110 0 0 1 32.98 72.58 Z" fill="#8526ff"/><path d="M128 128 L32.74 73.00 A110 110 0 0 1 38.17 64.51 Z" fill="#9726ff"/><path d="M128 128 L37.89 64.91 A110 110 0 0 1 44.04 56.93 Z" fill="#a926ff"/><path d="M128 128 L43.74 57.29 A110 110 0 0 1 50.56 49.88 Z" fill="#bb26ff"/><path d="M128 128 L50.22 50.22 A110 110 0 0 1 57.66 43.43 Z" fill="#cd26ff"/><path d="M128 128 L57.29 43.74 A110 110 0 0 1 65.30 37.62 Z" fill="#df26ff"/><path d="M128 128 L64.91 37.89 A110 110 0 0 1 73.42 32.50 Z" fill="#f126ff"/><path d="M128 128 L73.00 32.74 A110 110 0 0 1 81.95 28.10 Z" fill="#ff26fb"/><path d="M128 128 L81.51 28.31 A110 110 0 0 1 90.83 24.47 Z" fill="#ff26e9"/><path d="M128 128 L90.38 24.63 A110 110 0 0 1 99.99 21.62 Z" fill="#ff26d7"/><path d="M128 128 L99.53 21.75 A110 110 0 0 1 109.37 19.59 Z" fill="#ff26c4"/><path d="M128 128 L108.90 19.67 A110 110 0 0 1 118.89 18.38 Z" fill="#ff26b2"/><path d="M128 128 L118.41 18.42 A110 110 0 0 1 128.48 18.00 Z" fill="#ff26a0"/></g></defs>
+    <g mask="url(#ring)" filter="url(#glow)" opacity="0.95"><use href="#wheel"/></g>
+    <g mask="url(#ring)" filter="url(#glow2)"><use href="#wheel"/></g>
+  </g>
+
+  <!-- dark gap so the crystal floats inside the ring -->
+  <circle cx="128" cy="128" r="70" fill="#0c0a18" opacity="0.85"/>
+
+  <!-- faceted crystal -->
+  <g>
+    <polygon points="128,80 166,112 128,176" fill="url(#f2)"/>
+    <polygon points="128,80 90,112 128,176" fill="url(#f3)"/>
+    <polygon points="90,112 166,112 128,176" fill="url(#f4)" opacity="0.55"/>
+    <polygon points="128,80 150,112 106,112" fill="url(#f1)"/>
+    <polygon points="106,112 150,112 128,176" fill="#ffffff" opacity="0.18"/>
+    <polygon points="128,80 166,112 128,176 90,112" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="3"/>
+</svg>
+
+

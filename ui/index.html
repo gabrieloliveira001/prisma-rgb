@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prisma RGB</title>
+<style>
+  :root {
+    --bg: #0b0b12;
+    --panel: rgba(255,255,255,.035);
+    --panel-hi: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.08);
+    --text: #ecebf5;
+    --muted: #8d8ba3;
+    --accent: #8b5cff;
+    --accent2: #22d3ee;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; overflow: hidden; user-select: none; }
+  button { font: inherit; color: inherit; }
+
+  /* Live glow behind everything, tinted by what the lights are doing right now. */
+  #glow { position: fixed; inset: -20%; z-index: 0; filter: blur(90px); opacity: .5; pointer-events: none;
+    background: radial-gradient(40% 40% at 25% 30%, var(--g1, #6d28d9), transparent 70%),
+                radial-gradient(45% 45% at 75% 70%, var(--g2, #0891b2), transparent 70%);
+    transition: background .4s linear; }
+  #grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+    background: linear-gradient(180deg, rgba(11,11,18,.2), rgba(11,11,18,.85) 70%); }
+
+  .app { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 340px; gap: 20px; height: 100%; padding: 22px 24px 24px; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 42px; height: 42px; filter: drop-shadow(0 0 14px rgba(139,92,255,.45)); }
+  @keyframes spin { to { filter: hue-rotate(360deg); } }
+
+  /* Device photo */
+  .dev-body { display: flex; gap: 14px; align-items: stretch; }
+  .dev-body .stage { flex: 1; min-width: 0; }
+  .photo { position: relative; flex: none; width: 190px; min-height: 140px; border-radius: 12px; display: grid; place-items: center;
+    background: radial-gradient(60% 60% at 50% 55%, var(--dc, rgba(139,92,255,.35)), transparent 75%), rgba(0,0,0,.25); overflow: hidden; transition: background .5s; }
+  .device.wide .photo { width: 240px; }
+  .device:not(.wide) .dev-body { flex-direction: row; }
+  .device:not(.wide) .photo { width: 55%; }
+  .photo img { max-width: 88%; max-height: 150px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); opacity: 0; transition: opacity .4s; }
+  .photo img.show { opacity: 1; }
+  .photo .ph-icon { position: absolute; color: rgba(255,255,255,.25); }
+  .photo .ph-icon svg { width: 56px; height: 56px; }
+  .photo .ph-tools { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .2s; }
+  .photo:hover .ph-tools { opacity: 1; }
+  .ph-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: rgba(11,11,18,.75); cursor: pointer; display: grid; place-items: center; color: var(--text); }
+  .ph-btn:hover { background: rgba(139,92,255,.5); }
+  .ph-btn svg { width: 14px; height: 14px; }
+  .photo.loading::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 3px solid rgba(255,255,255,.12); border-top-color: var(--accent); animation: rot 1s linear infinite; }
+
+  /* Update banner */
+  .update-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; margin-top: 12px;
+    background: linear-gradient(135deg, rgba(139,92,255,.25), rgba(34,211,238,.18)); border: 1px solid rgba(139,92,255,.45); font-size: 13px; }
+  .update-banner .btn { margin-left: auto; }
+  .ver { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .power { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+    display: grid; place-items: center; transition: .2s; }
+  .power:hover { background: var(--panel-hi); }
+  .power svg { width: 18px; height: 18px; }
+  .power.off { color: var(--muted); }
+  .power:not(.off) { color: var(--ok); box-shadow: 0 0 18px rgba(52,211,153,.25); }
+
+  main { min-height: 0; overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 20px; }
+  main::-webkit-scrollbar { width: 8px; } main::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 8px; }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 4px 2px 10px; font-weight: 600; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(20px); }
+
+  /* Devices */
+  #devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .device { padding: 16px; display: flex; flex-direction: column; gap: 14px; transition: opacity .3s, border-color .3s; }
+  .device.off { opacity: .45; }
+  .device.wide { grid-column: 1 / -1; }
+  .dev-head { display: flex; align-items: center; gap: 12px; }
+  .dev-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--panel-hi); display: grid; place-items: center; color: var(--muted); flex: none; }
+  .dev-icon svg { width: 20px; height: 20px; }
+  .dev-name { font-weight: 600; font-size: 14px; line-height: 1.25; }
+  .dev-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .dev-head .toggle { margin-left: auto; }
+  .stage { border-radius: 12px; background: rgba(0,0,0,.35); padding: 16px; display: grid; place-items: center; min-height: 120px; }
+
+  .kb { display: grid; gap: 4px; width: 100%; max-width: 680px; }
+  .key { aspect-ratio: 1; border-radius: 5px; background: #111; transition: background .06s linear;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,.35); }
+  .key.lit { box-shadow: 0 0 10px var(--c), inset 0 -2px 0 rgba(0,0,0,.25); }
+  .key.empty { visibility: hidden; }
+
+  .mouse { position: relative; width: 74px; height: 116px; border-radius: 37px 37px 34px 34px; background: #15151d; border: 1px solid #23232f; overflow: hidden; }
+  .mouse::before { content: ""; position: absolute; left: 50%; top: 0; height: 42px; width: 1px; background: #23232f; }
+  .mouse .wheel { position: absolute; left: 50%; top: 16px; width: 8px; height: 18px; margin-left: -4px; border-radius: 4px; background: #23232f; }
+  .mouse .led { position: absolute; border-radius: 50%; transition: background .06s linear; }
+  .strip { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .strip .led { width: 16px; height: 16px; border-radius: 50%; transition: background .06s linear; }
+
+  /* Fans placeholder */
+  .fans { display: flex; gap: 18px; align-items: center; }
+  .fan { width: 92px; height: 92px; border-radius: 50%; position: relative; flex: none;
+    background: radial-gradient(circle, #0b0b12 52%, transparent 53%), conic-gradient(#2a2a35, #2a2a35); }
+  .fan.sim { animation: fanspin 3s linear infinite; }
+  .fan::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: #15151d; border: 1px solid #23232f; }
+  @keyframes fanspin { to { transform: rotate(360deg); } }
+  .fan-text { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .fan-text b { color: var(--text); font-weight: 600; }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-hi); cursor: pointer; font-size: 13px; transition: .2s; }
+  .btn:hover { background: rgba(255,255,255,.1); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #6d28d9); border-color: transparent; }
+  .btn.primary:hover { filter: brightness(1.12); }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(251,191,36,.12); color: var(--warn); border: 1px solid rgba(251,191,36,.25); }
+
+  /* Effects */
+  #effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .effect { position: relative; padding: 14px; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; overflow: hidden; text-align: left; }
+  .effect:hover { transform: translateY(-2px); background: var(--panel-hi); }
+  .effect.active { border-color: rgba(139,92,255,.8); background: rgba(139,92,255,.12); box-shadow: 0 0 0 1px rgba(139,92,255,.5), 0 10px 30px -10px rgba(139,92,255,.5); }
+  .swatch { height: 44px; border-radius: 10px; margin-bottom: 12px; background-size: 200% 100%; }
+  .effect-name { font-weight: 600; font-size: 14px; }
+  .effect-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .sw-rainbow { background: linear-gradient(90deg, #ff3d7f, #ffb03b, #f4ff3b, #3bff8a, #3bd2ff, #8b5cff, #ff3d7f, #ffb03b); animation: slide 3s linear infinite; }
+  .sw-spectrum { background: #ff3d7f; animation: hue 6s linear infinite; }
+  .sw-static { background: var(--c1); }
+  .sw-breathing { background: var(--c1); animation: breathe 3s ease-in-out infinite; }
+  .sw-gradient { background: linear-gradient(90deg, var(--c1), var(--c2), var(--c1), var(--c2)); animation: slide 4s linear infinite; }
+  .sw-starlight { background: radial-gradient(circle at 20% 40%, var(--c1) 0 3px, transparent 4px), radial-gradient(circle at 60% 70%, var(--c1) 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 30%, var(--c1) 0 3px, transparent 4px), radial-gradient(circle at 40% 20%, var(--c1) 0 2px, transparent 3px), #0d0d16; animation: twinkle 2s ease-in-out infinite; }
+  .sw-ripple { background: repeating-radial-gradient(circle at 50% 50%, #8b5cff 0 6px, #22d3ee 10px, #0b0b12 16px); animation: hue 5s linear infinite; }
+  .sw-music { background: linear-gradient(90deg, #22d3ee, #8b5cff, #ff3d7f, #8b5cff, #22d3ee); -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px); animation: eq 0.8s ease-in-out infinite alternate; }
+  .sw-screen { background: linear-gradient(90deg, #f97316, #fde047 30%, #38bdf8 60%, #1e3a8a); filter: saturate(1.2); }
+  @keyframes slide { to { background-position: -200% 0; } }
+  @keyframes hue { to { filter: hue-rotate(360deg); } }
+  @keyframes breathe { 0%,100% { opacity: .15; } 50% { opacity: 1; } }
+  @keyframes twinkle { 50% { filter: brightness(1.8); } }
+  @keyframes eq { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+
+  /* Side panel */
+  aside { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .panel { padding: 18px; }
+  .panel h3 { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+  .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .color { position: relative; border-radius: 12px; border: 1px solid var(--line); padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; background: var(--panel); }
+  .color .chip { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 0 16px var(--chip); background: var(--chip); flex: none; }
+  .color input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .color .lbl { font-size: 12px; color: var(--muted); } .color .val { font-size: 13px; font-family: Consolas, monospace; }
+  .presets { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .preset { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform .15s; }
+  .preset:hover { transform: scale(1.15); border-color: rgba(255,255,255,.6); }
+  .slider { margin-bottom: 18px; } .slider:last-child { margin-bottom: 0; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+  .slider-head span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: none;
+    background: linear-gradient(90deg, var(--accent) var(--p, 50%), rgba(255,255,255,.1) var(--p, 50%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(139,92,255,.35), 0 2px 6px rgba(0,0,0,.4); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; }
+  .row small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .toggle { position: relative; width: 42px; height: 24px; flex: none; }
+  .toggle input { display: none; }
+  .toggle span { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.12); cursor: pointer; transition: .25s; }
+  .toggle span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .25s; }
+  .toggle input:checked + span { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .toggle input:checked + span::after { transform: translateX(18px); }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .hint a { color: var(--accent2); cursor: pointer; text-decoration: none; }
+  .hidden { display: none !important; }
+  .empty-state { padding: 30px; text-align: center; color: var(--muted); font-size: 14px; }
+  .spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(255,255,255,.1); border-top-color: var(--accent); animation: rot 1s linear infinite; margin: 0 auto 12px; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="glow"></div><div id="grain"></div>
+<div class="app">
+  <header>
+    <img class="logo" src="logo.png" alt="">
+    <h1>Prisma <span>RGB</span></h1>
+    <div class="status"><div class="dot" id="statusDot"></div><span id="statusText">Iniciando…</span></div>
+    <button class="power" id="power" title="Ligar / desligar todas as luzes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-title">Seus dispositivos</div>
+      <div id="devices">
+        <div class="card empty-state" id="loading"><div class="spinner"></div>Procurando dispositivos RGB…<br><small>Teclados sem fio podem levar alguns segundos para acordar.</small></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">Efeitos sincronizados</div>
+      <div id="effects"></div>
+    </section>
+  </main>
+
+  <aside>
+    <div class="card panel" id="colorPanel">
+      <h3>Cores</h3>
+      <div class="colors">
+        <label class="color" id="c1box"><div class="chip"></div><div><div class="lbl">Principal</div><div class="val"></div></div><input type="color" id="color1"></label>
+        <label class="color" id="c2box"><div class="chip"></div><div><div class="lbl">Secundária</div><div class="val"></div></div><input type="color" id="color2"></label>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="card panel">
+      <h3>Ajustes</h3>
+      <div class="slider">
+        <div class="slider-head"><span>Brilho</span><span id="brightnessVal"></span></div>
+        <input type="range" id="brightness" min="5" max="100">
+      </div>
+      <div class="slider" id="speedBox">
+        <div class="slider-head"><span>Velocidade</span><span id="speedVal"></span></div>
+        <input type="range" id="speed" min="1" max="100">
+      </div>
+    </div>
+
+    <div class="card panel">
+      <h3>Aplicativo</h3>
+      <div class="row"><div>Iniciar com o Windows<small>Abre escondido perto do relógio</small></div>
+        <label class="toggle"><input type="checkbox" id="startup"><span></span></label></div>
+      <div class="row"><div>Atualizar automaticamente<small id="updStatus">Busca versões novas sozinho</small></div>
+        <label class="toggle"><input type="checkbox" id="autoUpdate"><span></span></label></div>
+      <div id="updBanner" class="update-banner hidden"><span id="updText"></span><button class="btn primary" id="updInstall">Atualizar agora</button></div>
+      <div class="ver"><span id="verText"></span> · <a class="hint" id="updCheck" style="color:var(--accent2);cursor:pointer">verificar atualizações</a></div>
+      <div class="hint" style="margin-top:12px">Fechar a janela mantém as luzes rodando. Para sair de vez, clique com o botão direito no ícone perto do relógio.</div>
+      <div class="hint" style="margin-top:10px">Se o teclado ou o mouse piscar entre duas cores, desligue a <b>Iluminação dinâmica</b> do Windows para eles: <a id="openLighting">abrir configurações</a>.</div>
+    </div>
+  </aside>
+</div>
+
+<template id="fanTemplate">
+  <div class="card device wide" id="fanCard">
+    <div class="dev-head">
+      <div class="dev-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 10c0-3 1-5 4-5M14 12c3 0 5 1 5 4M12 14c0 3-1 5-4 5M10 12c-3 0-5-1-5-4"/></svg></div>
+      <div><div class="dev-name">Fans do gabinete</div><div class="dev-sub">ARGB</div></div>
+      <span class="badge" style="margin-left:auto">Não detectadas</span>
+    </div>
+    <div class="fans">
+      <div class="fan"></div>
+      <div class="fan-text">
+        Procurei na <b>placa-mãe</b>, na <b>memória</b>, na <b>placa de vídeo</b> e em controladores <b>USB</b>, e nenhum deles controla as fans.
+        Elas provavelmente estão ligadas num <b>hub com controle remoto ou botão</b>, que não conversa com o computador.
+        Se você ligar as fans num controlador compatível (cabo ARGB direto numa placa-mãe suportada, ou um controlador USB ARGB), elas aparecem aqui sozinhas.
+        <div class="btn-row">
+          <button class="btn" id="rescan">Procurar novamente</button>
+          <button class="btn primary" id="rescanAdmin">Procurar como administrador</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+const EFFECTS = [
+  { id: "rainbow",   name: "Onda arco-íris", desc: "Arco-íris correndo por todos os dispositivos" },
+  { id: "spectrum",  name: "Espectro",       desc: "Tudo muda de cor junto" },
+  { id: "static",    name: "Cor fixa",       desc: "Uma cor só, em tudo", colors: 1 },
+  { id: "breathing", name: "Respiração",     desc: "Acende e apaga suave, alternando as cores", colors: 2 },
+  { id: "gradient",  name: "Degradê",        desc: "Duas cores fluindo", colors: 2 },
+  { id: "starlight", name: "Estrelas",       desc: "Brilhos aleatórios sobre um fundo", colors: 2 },
+  { id: "ripple",    name: "Ondas",          desc: "Anéis de cor saindo do centro" },
+  { id: "music",     name: "Música",         desc: "Reage ao som que está tocando no PC" },
+  { id: "screen",    name: "Tela",           desc: "Segue as cores da sua tela" },
+];
+const PRESETS = ["#ff2d55","#ff9500","#ffd60a","#30d158","#22d3ee","#0a84ff","#8b5cff","#ff4fd8","#ffffff"];
+const ICONS = {
+  keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',
+  gpu: '<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/>',
+  ram: '<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M7 7v10M11 7v10M15 7v10"/>',
+  motherboard: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>',
+  headset: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  default: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'
+};
+const KIND_PT = { keyboard: "Teclado", mouse: "Mouse", gpu: "Placa de vídeo", ram: "Memória", motherboard: "Placa-mãe", headset: "Headset",
+  ledstrip: "Fita de LED", cooler: "Cooler", mousemat: "Mousepad", case: "Gabinete", light: "Luz", speaker: "Caixa de som" };
+
+let state = null;
+const send = m => window.chrome.webview.postMessage(m);
+const $ = id => document.getElementById(id);
+
+// ── Effect cards
+$("effects").innerHTML = EFFECTS.map(e => `
+  <button class="card effect" data-id="${e.id}">
+    <div class="swatch sw-${e.id}"></div>
+    <div class="effect-name">${e.name}</div>
+    <div class="effect-desc">${e.desc}</div>
+  </button>`).join("");
+document.querySelectorAll(".effect").forEach(b => b.onclick = () => setSetting({ effect: b.dataset.id }));
+
+$("presets").innerHTML = PRESETS.map(c => `<div class="preset" style="background:${c};box-shadow:0 0 10px ${c}66" data-c="${c}" title="${c}"></div>`).join("");
+document.querySelectorAll(".preset").forEach(p => {
+  p.onclick = () => setSetting({ color1: p.dataset.c });
+  p.oncontextmenu = ev => { ev.preventDefault(); setSetting({ color2: p.dataset.c }); };
+});
+$("presets").title = "Clique: cor principal · Botão direito: cor secundária";
+
+for (const id of ["color1", "color2"]) $(id).oninput = ev => setSetting({ [id]: ev.target.value });
+for (const id of ["brightness", "speed"]) $(id).oninput = ev => setSetting({ [id]: +ev.target.value });
+$("startup").onchange = ev => send({ type: "startup", on: ev.target.checked });
+$("power").onclick = () => setSetting({ paused: !state.settings.paused });
+$("openLighting").onclick = () => send({ type: "openLighting" });
+$("autoUpdate").onchange = ev => send({ type: "autoUpdate", on: ev.target.checked });
+$("updCheck").onclick = () => send({ type: "checkUpdate" });
+$("updInstall").onclick = () => send({ type: "installUpdate" });
+
+function setSetting(patch) {
+  Object.assign(state.settings, patch);
+  send({ type: "set", settings: patch });
+  renderControls();
+}
+
+function renderControls() {
+  const s = state.settings;
+  document.querySelectorAll(".effect").forEach(b => b.classList.toggle("active", b.dataset.id === s.effect));
+  document.documentElement.style.setProperty("--c1", s.color1);
+  document.documentElement.style.setProperty("--c2", s.color2);
+  for (const [box, val] of [["c1box", s.color1], ["c2box", s.color2]]) {
+    $(box).querySelector(".chip").style.setProperty("--chip", val);
+    $(box).querySelector(".val").textContent = val.toUpperCase();
+  }
+  $("color1").value = s.color1; $("color2").value = s.color2;
+  const eff = EFFECTS.find(e => e.id === s.effect) || {};
+  $("colorPanel").style.opacity = eff.colors ? 1 : .45;
+  $("c2box").style.opacity = eff.colors === 2 ? 1 : .4;
+  $("speedBox").style.opacity = s.effect === "static" || s.effect === "screen" ? .4 : 1;
+  for (const id of ["brightness", "speed"]) {
+    const el = $(id); el.value = s[id];
+    el.style.setProperty("--p", ((s[id] - el.min) / (el.max - el.min) * 100) + "%");
+    $(id + "Val").textContent = s[id] + "%";
+  }
+  $("power").classList.toggle("off", !!s.paused);
+  $("startup").checked = state.startup;
+}
+
+// ── Devices
+let deviceSig = "";
+const ledEls = {}; // device index -> array of elements per LED
+const photoEls = {}, photoBox = {}, photoUrls = {};
+
+function setPhoto(key, url) {
+  photoUrls[key] = url;
+  const box = photoEls[key];
+  if (!box || !box.isConnected) return;
+  const img = box.querySelector("img");
+  box.classList.remove("loading");
+  if (!url) { img.classList.remove("show"); box.querySelector(".ph-icon").style.display = ""; return; }
+  img.onload = () => { img.classList.add("show"); box.querySelector(".ph-icon").style.display = "none"; };
+  img.onerror = () => { img.classList.remove("show"); box.querySelector(".ph-icon").style.display = ""; };
+  img.src = url;
+}
+
+function renderDevices() {
+  const sig = JSON.stringify(state.devices.map(d => [d.key, d.leds, d.on]));
+  if (sig === deviceSig) return;
+  deviceSig = sig;
+  const box = $("devices");
+  box.innerHTML = "";
+  for (const k in ledEls) delete ledEls[k];
+  for (const k in photoBox) delete photoBox[k];
+
+  if (!state.devices.length) {
+    box.innerHTML = `<div class="card empty-state"><div class="spinner"></div>Procurando dispositivos RGB…<br><small>Teclados sem fio podem levar alguns segundos para acordar.</small></div>`;
+  }
+  const sorted = [...state.devices].sort((a, b) => (b.matrixW * b.matrixH) - (a.matrixW * a.matrixH));
+  for (const d of sorted) {
+    const card = document.createElement("div");
+    card.className = "card device" + (d.on ? "" : " off") + (d.matrix ? " wide" : "");
+    card.innerHTML = `
+      <div class="dev-head">
+        <div class="dev-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${ICONS[d.kind] || ICONS.default}</svg></div>
+        <div><div class="dev-name">${esc(d.name)}</div><div class="dev-sub">${esc(d.vendor)} · ${KIND_PT[d.kind] || "Dispositivo"} · ${d.leds} LEDs</div></div>
+        <label class="toggle" title="Incluir na sincronização"><input type="checkbox" ${d.on ? "checked" : ""}><span></span></label>
+      </div>
+      <div class="dev-body">
+        <div class="photo loading">
+          <div class="ph-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${ICONS[d.kind] || ICONS.default}</svg></div>
+          <img alt="">
+          <div class="ph-tools">
+            <button class="ph-btn" data-act="next" title="Buscar outra foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+            <button class="ph-btn" data-act="file" title="Escolher foto do computador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+          </div>
+        </div>
+        <div class="stage"></div>
+      </div>`;
+    card.querySelector("input").onchange = ev => send({ type: "device", key: d.key, on: ev.target.checked });
+    card.querySelector('[data-act="next"]').onclick = () => send({ type: "photoNext", key: d.key });
+    card.querySelector('[data-act="file"]').onclick = () => send({ type: "photoFile", key: d.key });
+    photoEls[d.key] = card.querySelector(".photo");
+    photoBox[d.index] = photoEls[d.key];
+    if (photoUrls[d.key] !== undefined) setPhoto(d.key, photoUrls[d.key]);
+    const stage = card.querySelector(".stage");
+    ledEls[d.index] = buildPreview(stage, d);
+    box.appendChild(card);
+  }
+  if (state.devices.length) send({ type: "photos" });
+  // The fans card stays visible as long as no fan / motherboard controller was found.
+  const hasFans = state.devices.some(d => ["motherboard", "ledstrip", "cooler", "case"].includes(d.kind));
+  if (!hasFans && state.devices.length) {
+    box.appendChild($("fanTemplate").content.cloneNode(true));
+    $("rescan").onclick = () => send({ type: "rescan", admin: false });
+    $("rescanAdmin").onclick = () => send({ type: "rescan", admin: true });
+  }
+}
+
+function buildPreview(stage, d) {
+  const leds = new Array(d.leds);
+  if (d.matrix && d.matrixW > 1) {
+    const kb = document.createElement("div");
+    kb.className = "kb";
+    kb.style.gridTemplateColumns = `repeat(${d.matrixW}, 1fr)`;
+    for (const v of d.matrix) {
+      const k = document.createElement("div");
+      k.className = "key" + (v < 0 ? " empty" : "");
+      if (v >= 0) leds[v] = k;
+      kb.appendChild(k);
+    }
+    stage.appendChild(kb);
+    // LEDs outside the matrix (logo, media keys) go in a small row under the keys.
+    const extra = [];
+    for (let i = 0; i < d.leds; i++) if (!leds[i]) extra.push(i);
+    if (extra.length) {
+      const st = document.createElement("div"); st.className = "strip"; st.style.marginTop = "12px";
+      for (const i of extra) { const l = document.createElement("div"); l.className = "led"; st.appendChild(l); leds[i] = l; }
+      stage.appendChild(st);
+    }
+  } else if (d.kind === "mouse") {
+    const m = document.createElement("div");
+    m.className = "mouse";
+    m.innerHTML = '<div class="wheel"></div>';
+    const n = d.leds;
+    for (let i = 0; i < n; i++) {
+      const l = document.createElement("div");
+      l.className = "led";
+      // Logo in the palm, extra LEDs as a band below it.
+      if (i === 0 && n <= 2) Object.assign(l.style, { left: "25px", top: "64px", width: "24px", height: "24px" });
+      else Object.assign(l.style, { left: (12 + (i / Math.max(1, n - 1)) * 40) + "px", top: "96px", width: "10px", height: "10px" });
+      if (n === 2 && i === 1) Object.assign(l.style, { left: "33px", top: "24px", width: "8px", height: "12px", borderRadius: "4px" });
+      m.appendChild(l); leds[i] = l;
+    }
+    stage.appendChild(m);
+  } else {
+    const st = document.createElement("div"); st.className = "strip";
+    for (let i = 0; i < d.leds; i++) { const l = document.createElement("div"); l.className = "led"; st.appendChild(l); leds[i] = l; }
+    stage.appendChild(st);
+  }
+  return leds;
+}
+
+let glowTick = 0;
+function applyFrame(data) {
+  let sum = [[0,0,0,0],[0,0,0,0]];
+  for (const idx in data) {
+    const els = ledEls[idx]; const hex = data[idx];
+    if (!els) continue;
+    const n = hex.length / 6;
+    let dr = 0, dg = 0, db = 0;
+    for (let i = 0; i < n; i++) {
+      dr += parseInt(hex.substr(i * 6, 2), 16); dg += parseInt(hex.substr(i * 6 + 2, 2), 16); db += parseInt(hex.substr(i * 6 + 4, 2), 16);
+      const c = "#" + hex.substr(i * 6, 6);
+      const el = els[i];
+      if (el) {
+        el.style.background = c;
+        if (el.classList.contains("key")) { el.style.setProperty("--c", c + "99"); el.classList.add("lit"); }
+        else el.style.boxShadow = `0 0 12px ${c}`;
+      }
+      const half = i < n / 2 ? 0 : 1;
+      sum[half][0] += parseInt(hex.substr(i * 6, 2), 16); sum[half][1] += parseInt(hex.substr(i * 6 + 2, 2), 16);
+      sum[half][2] += parseInt(hex.substr(i * 6 + 4, 2), 16); sum[half][3]++;
+    }
+    // The photo glows in the device's current colour.
+    if (photoBox[idx] && n && glowTick % 2 === 0) photoBox[idx].style.setProperty("--dc", `rgba(${dr/n|0},${dg/n|0},${db/n|0},.55)`);
+  }
+  // Tint the window glow with the average colour, a few times a second.
+  if (++glowTick % 4 === 0) {
+    const css = s => s[3] ? `rgb(${s[0]/s[3]|0},${s[1]/s[3]|0},${s[2]/s[3]|0})` : "#1a1a2a";
+    document.documentElement.style.setProperty("--g1", css(sum[0]));
+    document.documentElement.style.setProperty("--g2", css(sum[1]));
+  }
+  const fan = document.querySelector(".fan");
+  if (fan) fan.style.background = "";
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+window.chrome.webview.addEventListener("message", ev => {
+  const m = ev.data;
+  if (m.type === "state") {
+    state = m;
+    $("statusText").textContent = m.settings.paused ? "Luzes pausadas" : m.status + (m.devices.length ? ` · ${m.devices.filter(d => d.on).length} dispositivo(s)` : "");
+    $("statusDot").classList.toggle("ok", m.status === "Sincronizado" && !m.settings.paused);
+    renderDevices();
+    renderControls();
+    $("verText").textContent = "Versão " + m.version;
+    $("autoUpdate").checked = m.update.auto;
+    $("updStatus").textContent = m.update.status || "Busca versões novas sozinho";
+    $("updBanner").classList.toggle("hidden", !m.update.ready);
+    $("updText").textContent = m.update.ready ? `Versão ${m.update.ready} pronta!` : "";
+  } else if (m.type === "frame") {
+    applyFrame(m.data);
+  } else if (m.type === "photo") {
+    if (m.loading) { const b = photoEls[m.key]; if (b) b.classList.add("loading"); }
+    else setPhoto(m.key, m.url);
+  }
+});
+send({ type: "ready" });
+</script>
+</body>
+</html>
