@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -11,7 +11,7 @@
     <ApplicationIcon>prisma.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Product>Prisma RGB</Product>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
 
     <!-- Small download: uses the .NET runtime already on the PC (any 9.x or newer). -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

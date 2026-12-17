@@ -34,6 +34,8 @@ public sealed class Engine : IDisposable
     float[] _stars = [];
     readonly Dictionary<int, uint[]> _buffers = new();
     readonly StringBuilder _previewSb = new(4096);
+    long _connectedAt;
+    int _autoRetries;
     (float r, float g, float b) _c1, _c2;
 
     /// <summary>Only build preview frames while the window is on screen.</summary>
@@ -71,10 +73,19 @@ public sealed class Engine : IDisposable
             try
             {
                 if (_restartRequest != 0) { RestartOpenRgb(_restartRequest == 2); _restartRequest = 0; }
-                if (_client == null || !_client.Connected) { Connect(); continue; }
+                if (_client == null || !_client.Connected) { Connect(); _connectedAt = sw.ElapsedMilliseconds; continue; }
 
                 _client.Poll();
                 if (_client.DeviceListChanged) LoadDevices();
+
+                // Wireless Logitech gear sometimes misses the first scan: retry a couple of times on our own.
+                if (Devices.Count == 0 && _autoRetries < 2 && sw.ElapsedMilliseconds - _connectedAt > 25_000)
+                {
+                    _autoRetries++;
+                    RestartOpenRgb(false);
+                    _connectedAt = sw.ElapsedMilliseconds;
+                    continue;
+                }
 
                 float t = sw.ElapsedMilliseconds / 1000f;
                 string effect = Settings.Effect;
@@ -221,6 +232,7 @@ public sealed class Engine : IDisposable
         var list = _client.GetDevices();
         foreach (var d in list) if (d.LedCount > 0) _client.SetDirectMode(d.Index);
         Devices = list;
+        if (list.Count > 0) _autoRetries = 0;
         _settingsDirty = true;
         SetStatus(list.Count == 0 ? "Procurando dispositivos…" : "Sincronizado");
     }

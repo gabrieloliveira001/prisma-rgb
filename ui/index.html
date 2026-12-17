@@ -373,7 +373,10 @@ function renderDevices() {
   for (const k in photoBox) delete photoBox[k];
 
   if (!state.devices.length) {
-    box.innerHTML = `<div class="card empty-state"><div class="spinner"></div>Procurando dispositivos RGB…<br><small>Teclados sem fio podem levar alguns segundos para acordar.</small></div>`;
+    box.innerHTML = `<div class="card empty-state"><div class="spinner"></div>Procurando dispositivos RGB…<br><small>Teclados e mouses sem fio podem levar alguns segundos para acordar: mexa neles se demorar.</small>
+      <div class="btn-row" style="justify-content:center"><button class="btn" id="rescanEmpty">Procurar novamente</button><button class="btn primary" id="rescanEmptyAdmin">Procurar como administrador</button></div></div>`;
+    $("rescanEmpty").onclick = () => send({ type: "rescan", admin: false });
+    $("rescanEmptyAdmin").onclick = () => send({ type: "rescan", admin: true });
   }
   const sorted = [...state.devices].sort((a, b) => (b.matrixW * b.matrixH) - (a.matrixW * a.matrixH));
   for (const d of sorted) {

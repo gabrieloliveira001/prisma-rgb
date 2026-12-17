@@ -110,6 +110,9 @@ public sealed class OpenRgbClient : IDisposable
     {
         lock (_lock)
         {
+            // Readable with nothing to read means the other side closed the connection.
+            if (_tcp.Client.Poll(0, System.Net.Sockets.SelectMode.SelectRead) && _tcp.Available == 0)
+                throw new IOException("OpenRGB fechou a conexão");
             while (_tcp.Available >= 16)
                 Receive(uint.MaxValue);
         }
